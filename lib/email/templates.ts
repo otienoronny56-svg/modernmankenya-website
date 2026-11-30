@@ -193,8 +193,12 @@ export function renderCustomerOrderConfirmation(data: OrderEmailData): string {
             </div>
 
             <div style="text-align: center; margin-top: 28px;">
+              <a href="https://www.modernmanke.com/receipt/${encodeURIComponent(data.orderNumber)}" 
+                 style="display: inline-block; background-color: #C5A059; color: #0A1128; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; padding: 14px 26px; border-radius: 6px; text-decoration: none; margin: 4px;">
+                View Official Receipt
+              </a>
               <a href="https://wa.me/254114122510?text=Hello%20Modern%20Man%20Kenya,%20I%20am%20inquiring%20about%20my%20order%20${encodeURIComponent(data.orderNumber)}" 
-                 style="display: inline-block; background-color: #0A1128; color: #C5A059; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; padding: 14px 28px; border-radius: 6px; text-decoration: none; border: 1px solid #C5A059;">
+                 style="display: inline-block; background-color: #0A1128; color: #C5A059; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; padding: 14px 26px; border-radius: 6px; text-decoration: none; border: 1px solid #C5A059; margin: 4px;">
                 Contact Us on WhatsApp
               </a>
             </div>
@@ -870,6 +874,9 @@ export function renderCustomerOrderStatusUpdate(data: OrderStatusEmailData): { s
             </div>
 
             <div style="text-align: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid #edf2f7;">
+              <a href="https://www.modernmanke.com/receipt/${encodeURIComponent(data.orderNumber)}" style="display: inline-block; background-color: #C5A059; color: #0A1128; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 22px; border-radius: 6px; text-decoration: none; margin: 4px;">
+                View / Download Receipt
+              </a>
               <a href="https://wa.me/254114122510?text=Hello%20Modern%20Man%20Kenya%2C%20regarding%20my%20order%20%23${data.orderNumber}" style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 22px; border-radius: 6px; text-decoration: none; margin: 4px;">
                 Chat on WhatsApp
               </a>

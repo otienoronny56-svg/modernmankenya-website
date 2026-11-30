@@ -710,10 +710,18 @@ export default function ClientDashboardPage() {
                             </span>
                           </div>
 
-                          <div className="flex items-center space-x-3">
+                          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <span className="text-base sm:text-lg font-bold font-mono text-brand-navy dark:text-white">
                               {formatCurrencyPrice(order.total_amount_kes, 'KES')}
                             </span>
+                            <Link
+                              href={`/receipt/${encodeURIComponent(order.order_number)}`}
+                              target="_blank"
+                              className="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-gold text-white hover:text-brand-navy border border-brand-navy text-xs font-semibold flex items-center space-x-1 transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>View Receipt</span>
+                            </Link>
                             <a
                               href={`https://wa.me/254114122510?text=Hello%20Modern%20Man%20Kenya,%20inquiring%20about%20my%20order%20${order.order_number}`}
                               target="_blank"
@@ -846,7 +854,14 @@ export default function ClientDashboardPage() {
                           ))}
                         </div>
                         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                          <span className="text-slate-400">Total Settled</span>
+                          <Link
+                            href={`/receipt/${encodeURIComponent(order.order_number)}`}
+                            target="_blank"
+                            className="text-brand-navy dark:text-brand-gold font-semibold hover:underline inline-flex items-center space-x-1"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Official Receipt</span>
+                          </Link>
                           <span className="font-mono font-bold text-brand-navy dark:text-white">{formatCurrencyPrice(order.total_amount_kes || 0, 'KES')}</span>
                         </div>
                       </div>

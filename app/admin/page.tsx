@@ -95,7 +95,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={fetchDashboardData}
             disabled={loading}
@@ -103,15 +103,23 @@ export default function AdminDashboardPage() {
             title="Refresh dashboard"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Refresh Data</span>
+            <span className="hidden sm:inline">Refresh</span>
           </button>
+
+          <Link
+            href="/admin/orders?newOrder=1"
+            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold uppercase tracking-luxury text-xs transition-all shadow-md hover:shadow-lg flex items-center space-x-2"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Walk-In Order / Receipt</span>
+          </Link>
 
           <Link
             href="/admin/orders"
             className="px-4 py-2.5 bg-brand-gold hover:bg-brand-gold-light text-brand-navy rounded font-bold uppercase tracking-luxury text-xs transition-all shadow-md hover:shadow-lg flex items-center space-x-2"
           >
             <Receipt className="w-4 h-4" />
-            <span>View Orders ({analytics?.pendingOrders || 0} Pending)</span>
+            <span>Orders ({analytics?.pendingOrders || 0} Pending)</span>
           </Link>
 
           <button
@@ -121,6 +129,38 @@ export default function AdminDashboardPage() {
             <PlusCircle className="w-4 h-4 text-brand-gold" />
             <span>Add Outfit / Item</span>
           </button>
+        </div>
+      </div>
+
+      {/* Today's Atelier Priorities Action Strip */}
+      <div className="bg-gradient-to-r from-brand-navy via-[#141a38] to-brand-navy text-white rounded-xl p-4 sm:p-5 border border-brand-gold/40 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-bold">
+            Today&apos;s Atelier Priorities
+          </span>
+          <p className="text-xs sm:text-sm text-slate-200">
+            Quickly verify pending M-Pesa payments, issue walk-in receipts, or check upcoming Nairobi fittings.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            href="/admin/orders"
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-brand-gold hover:text-brand-navy font-semibold transition-colors border border-white/15"
+          >
+            {analytics?.pendingOrders || 0} Pending Orders →
+          </Link>
+          <Link
+            href="/admin/appointments"
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-brand-gold hover:text-brand-navy font-semibold transition-colors border border-white/15"
+          >
+            Manage Fittings →
+          </Link>
+          <Link
+            href="/admin/clients"
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-brand-gold hover:text-brand-navy font-semibold transition-colors border border-white/15"
+          >
+            Client Blueprints →
+          </Link>
         </div>
       </div>
 

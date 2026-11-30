@@ -2,16 +2,16 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Clock, 
-  Send, 
-  Check, 
-  Briefcase, 
-  Layers, 
-  Users, 
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Send,
+  Check,
+  Briefcase,
+  Layers,
+  Users,
   Building,
   ExternalLink,
   MessageSquare
@@ -45,7 +45,7 @@ export default function ContactPage() {
         client_email: email,
         client_phone: phone,
         category: inquiryType,
-        garment_specifications: { 
+        garment_specifications: {
           message,
           company_name: companyName || undefined,
           inquiry_type: inquiryType,
@@ -63,7 +63,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-brand-canvas-alt py-16 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
+
         {/* Title Banner */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-brand-navy text-brand-gold text-[10px] sm:text-xs uppercase tracking-luxury font-bold">
@@ -73,7 +73,7 @@ export default function ContactPage() {
             Contact & Partnerships
           </h1>
           <p className="text-xs sm:text-sm md:text-base text-slate-600 font-light leading-relaxed">
-            Direct communications for private client commissions, wedding parties, 
+            Direct communications for private client commissions, wedding parties,
             textile mill supplies, and corporate executive wardrobes.
           </p>
         </div>
@@ -139,7 +139,7 @@ export default function ContactPage() {
 
         {/* Main Details & Form Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-          
+
           {/* Left Details Box */}
           <div className="lg:col-span-5 bg-brand-navy text-white p-8 sm:p-10 rounded-xl shadow-luxury border-2 border-brand-gold/30 space-y-8 relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-6 relative z-10">
@@ -190,9 +190,9 @@ export default function ContactPage() {
                       Flagship Atelier Location
                     </p>
                     <p className="text-slate-300 mt-0.5">Trust Mansion, 1st Floor, opposite City Market, Tubman Road, Nairobi</p>
-                    <a 
+                    <a
                       href="https://maps.app.goo.gl/FV4B4XcDXLx5DWGj8"
-                      target="_blank" 
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="text-[11px] text-brand-gold hover:underline inline-flex items-center space-x-1 mt-1 font-semibold"
                     >

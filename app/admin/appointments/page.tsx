@@ -596,6 +596,13 @@ export default function AdminAppointmentsPage() {
                             <MessageSquare className="w-3 h-3" />
                             <span>WhatsApp Client</span>
                           </a>
+                          <a
+                            href={`/admin/orders?newOrder=1&name=${encodeURIComponent(booking.client_name)}&phone=${encodeURIComponent(booking.client_phone)}&email=${encodeURIComponent(booking.client_email || '')}&service=${encodeURIComponent(booking.fitting_type)}`}
+                            className="px-2.5 py-1 rounded bg-brand-navy text-white hover:bg-brand-gold hover:text-brand-navy font-semibold text-[11px] flex items-center space-x-1 transition-colors"
+                            title="Convert this booking into an order and issue a receipt"
+                          >
+                            <span>+ Create Order / Receipt</span>
+                          </a>
                         </div>
 
                         <div className="flex items-center space-x-2">

@@ -23,13 +23,27 @@ export interface StoredOrder {
   shipping_address: {
     town: string;
     notes?: string;
+    items?: OrderItem[];
+    payment_method?: string;
+    mpesa_receipt?: string;
+    is_deposit?: boolean;
+    deposit_paid_kes?: number;
+    balance_due_kes?: number;
+    tailoring_stage?: string;
+    order_method?: string;
   };
   items: OrderItem[];
   total_amount_kes: number;
   currency: string;
   payment_status: 'pending' | 'paid' | 'on_delivery';
   fulfillment_status: 'pending' | 'confirmed' | 'dispatched' | 'delivered' | 'cancelled';
-  order_method: 'website' | 'whatsapp';
+  order_method: 'website' | 'whatsapp' | 'in_shop';
+  payment_method?: string;
+  mpesa_receipt?: string;
+  is_deposit?: boolean;
+  deposit_paid_kes?: number;
+  balance_due_kes?: number;
+  tailoring_stage?: string;
   created_at: string;
 }
 
@@ -142,6 +156,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const filterEmail = searchParams.get('email')?.toLowerCase().trim();
+    const orderNumberParam = searchParams.get('orderNumber')?.trim().toUpperCase();
 
     // Fetch from Supabase using Admin client
     let supabaseOrders: any[] = [];
@@ -161,22 +176,38 @@ export async function GET(request: Request) {
     let allOrders: StoredOrder[] = [];
 
     if (supabaseOrders.length > 0) {
-      const formattedSupabaseOrders: StoredOrder[] = supabaseOrders.map((d: any) => ({
-        id: d.id,
-        order_number: d.order_number,
-        customer_name: d.customer_name,
-        customer_email: d.customer_email,
-        customer_phone: d.customer_phone,
-        delivery_location: d.shipping_address?.town || 'Nairobi',
-        shipping_address: d.shipping_address || {},
-        items: d.shipping_address?.items || [],
-        total_amount_kes: d.total_amount_kes || 0,
-        currency: d.currency || 'KES',
-        payment_status: d.payment_status || 'pending',
-        fulfillment_status: d.fulfillment_status || 'pending',
-        order_method: d.special_instructions?.includes('WhatsApp') ? 'whatsapp' : 'website',
-        created_at: d.created_at,
-      }));
+      const formattedSupabaseOrders: StoredOrder[] = supabaseOrders.map((d: any) => {
+        const addr = d.shipping_address || {};
+        const method =
+          addr.order_method ||
+          (d.special_instructions?.includes('In-Shop') || d.special_instructions?.includes('Walk-In')
+            ? 'in_shop'
+            : d.special_instructions?.includes('WhatsApp')
+              ? 'whatsapp'
+              : 'website');
+        return {
+          id: d.id,
+          order_number: d.order_number,
+          customer_name: d.customer_name,
+          customer_email: d.customer_email,
+          customer_phone: d.customer_phone,
+          delivery_location: addr.town || 'Nairobi',
+          shipping_address: addr,
+          items: addr.items || [],
+          total_amount_kes: d.total_amount_kes || 0,
+          currency: d.currency || 'KES',
+          payment_status: d.payment_status || 'pending',
+          fulfillment_status: d.fulfillment_status || 'pending',
+          order_method: method,
+          payment_method: addr.payment_method,
+          mpesa_receipt: d.mpesa_receipt || addr.mpesa_receipt,
+          is_deposit: addr.is_deposit || false,
+          deposit_paid_kes: addr.deposit_paid_kes,
+          balance_due_kes: addr.balance_due_kes,
+          tailoring_stage: addr.tailoring_stage,
+          created_at: d.created_at,
+        };
+      });
 
       // Combine unique by order_number
       allOrders = [...formattedSupabaseOrders];
@@ -187,6 +218,17 @@ export async function GET(request: Request) {
       });
     } else {
       allOrders = [...LOCAL_ORDERS_CACHE];
+    }
+
+    // Single order lookup for official receipt page
+    if (orderNumberParam) {
+      const matched = allOrders.find(
+        (o) => o.order_number.toUpperCase() === orderNumberParam || o.id.toUpperCase() === orderNumberParam
+      );
+      return NextResponse.json({
+        success: Boolean(matched),
+        order: matched || null,
+      });
     }
 
     // If client email filter is provided, return this client's orders
@@ -223,28 +265,53 @@ export async function POST(request: Request) {
       fulfillmentStatus = 'pending',
       paymentStatus = 'pending',
       orderMethod = 'website',
+      paymentMethod,
+      mpesaReceipt,
+      isDeposit = false,
+      depositPaidKes,
+      tailoringStage,
+      sendEmailToClient = true,
       notes,
     } = body;
 
+    const totalKes = Number(totalAmountKes) || 0;
+    const depositKes = isDeposit ? Number(depositPaidKes) || 0 : paymentStatus === 'paid' ? totalKes : 0;
+    const balanceKes = isDeposit ? Math.max(0, totalKes - depositKes) : paymentStatus === 'paid' ? 0 : totalKes;
+
     const newOrderNumber = orderNumber || `MMK-${Date.now().toString().slice(-5)}`;
+    const shippingPayload = {
+      town: deliveryLocation || 'Trust Mansion Atelier Pickup',
+      notes: notes || '',
+      items: items || [],
+      order_method: orderMethod,
+      payment_method: paymentMethod || (orderMethod === 'website' ? 'mpesa' : 'mpesa'),
+      mpesa_receipt: mpesaReceipt || undefined,
+      is_deposit: Boolean(isDeposit),
+      deposit_paid_kes: depositKes,
+      balance_due_kes: balanceKes,
+      tailoring_stage: tailoringStage || undefined,
+    };
+
     const newOrder: StoredOrder = {
       id: `ord-${Date.now()}`,
       order_number: newOrderNumber,
       customer_name: customerName || 'Valued Client',
       customer_email: customerEmail || '',
       customer_phone: customerPhone || '',
-      delivery_location: deliveryLocation || 'Nairobi',
-      shipping_address: {
-        town: deliveryLocation || 'Nairobi',
-        notes: notes || '',
-        items: items || [],
-      } as any,
+      delivery_location: shippingPayload.town,
+      shipping_address: shippingPayload,
       items: items || [],
-      total_amount_kes: Number(totalAmountKes) || 0,
+      total_amount_kes: totalKes,
       currency: 'KES',
       payment_status: paymentStatus,
       fulfillment_status: fulfillmentStatus,
       order_method: orderMethod,
+      payment_method: shippingPayload.payment_method,
+      mpesa_receipt: shippingPayload.mpesa_receipt,
+      is_deposit: shippingPayload.is_deposit,
+      deposit_paid_kes: depositKes,
+      balance_due_kes: balanceKes,
+      tailoring_stage: shippingPayload.tailoring_stage,
       created_at: new Date().toISOString(),
     };
 
@@ -260,33 +327,32 @@ export async function POST(request: Request) {
         customer_name: newOrder.customer_name,
         customer_email: newOrder.customer_email,
         customer_phone: newOrder.customer_phone,
-        shipping_address: {
-          town: newOrder.delivery_location,
-          notes: notes || '',
-          items: items || [],
-        },
+        shipping_address: shippingPayload,
         total_amount_kes: newOrder.total_amount_kes,
         currency: 'KES',
         payment_status: paymentStatus,
         fulfillment_status: fulfillmentStatus,
-        special_instructions: `Method: ${orderMethod}. ${notes || ''}`,
+        mpesa_receipt: mpesaReceipt || null,
+        special_instructions: `Method: ${orderMethod}${isDeposit ? ` | Deposit KES ${depositKes.toLocaleString()}` : ''}${notes ? ` | ${notes}` : ''}`,
       });
     } catch (dbErr) {
       console.warn('Supabase order insert notice:', dbErr);
     }
 
     // Dispatch automated transactional emails (Customer Confirmation & Admin Alert)
-    dispatchOrderEmails({
-      orderNumber: newOrderNumber,
-      customerName: newOrder.customer_name,
-      customerEmail: newOrder.customer_email,
-      customerPhone: newOrder.customer_phone,
-      deliveryLocation: newOrder.delivery_location,
-      items: newOrder.items,
-      totalAmountKes: newOrder.total_amount_kes,
-      paymentStatus: newOrder.payment_status,
-      notes: notes || '',
-    }).catch((emailErr) => console.error('Order email dispatch notice:', emailErr));
+    if (sendEmailToClient !== false) {
+      dispatchOrderEmails({
+        orderNumber: newOrderNumber,
+        customerName: newOrder.customer_name,
+        customerEmail: newOrder.customer_email,
+        customerPhone: newOrder.customer_phone,
+        deliveryLocation: newOrder.delivery_location,
+        items: newOrder.items,
+        totalAmountKes: newOrder.total_amount_kes,
+        paymentStatus: newOrder.payment_status,
+        notes: notes || '',
+      }).catch((emailErr) => console.error('Order email dispatch notice:', emailErr));
+    }
 
     return NextResponse.json({
       success: true,
@@ -308,6 +374,11 @@ export async function PATCH(request: Request) {
       payment_status,
       mpesa_receipt,
       mpesa_message,
+      is_deposit,
+      deposit_paid_kes,
+      balance_due_kes,
+      payment_method,
+      tailoring_stage,
       notify_client = true,
       admin_note,
     } = body;
@@ -316,18 +387,53 @@ export async function PATCH(request: Request) {
     let targetOrder: StoredOrder | null = null;
 
     if (orderIndex > -1) {
-      if (fulfillment_status) LOCAL_ORDERS_CACHE[orderIndex].fulfillment_status = fulfillment_status;
-      if (payment_status) LOCAL_ORDERS_CACHE[orderIndex].payment_status = payment_status;
-      if (mpesa_receipt) (LOCAL_ORDERS_CACHE[orderIndex] as any).mpesa_receipt = mpesa_receipt;
-      if (mpesa_message) (LOCAL_ORDERS_CACHE[orderIndex] as any).mpesa_message = mpesa_message;
-      targetOrder = LOCAL_ORDERS_CACHE[orderIndex];
+      const ord = LOCAL_ORDERS_CACHE[orderIndex];
+      if (fulfillment_status) ord.fulfillment_status = fulfillment_status;
+      if (payment_status) ord.payment_status = payment_status;
+      if (mpesa_receipt !== undefined) ord.mpesa_receipt = mpesa_receipt;
+      if (mpesa_message) (ord as any).mpesa_message = mpesa_message;
+      if (is_deposit !== undefined) ord.is_deposit = is_deposit;
+      if (deposit_paid_kes !== undefined) ord.deposit_paid_kes = deposit_paid_kes;
+      if (balance_due_kes !== undefined) ord.balance_due_kes = balance_due_kes;
+      if (payment_method !== undefined) ord.payment_method = payment_method;
+      if (tailoring_stage !== undefined) ord.tailoring_stage = tailoring_stage;
+      ord.shipping_address = {
+        ...ord.shipping_address,
+        ...(mpesa_receipt !== undefined ? { mpesa_receipt } : {}),
+        ...(is_deposit !== undefined ? { is_deposit } : {}),
+        ...(deposit_paid_kes !== undefined ? { deposit_paid_kes } : {}),
+        ...(balance_due_kes !== undefined ? { balance_due_kes } : {}),
+        ...(payment_method !== undefined ? { payment_method } : {}),
+        ...(tailoring_stage !== undefined ? { tailoring_stage } : {}),
+      };
+      targetOrder = ord;
     }
 
     // Update directly in Supabase
     try {
       const { getSupabaseAdmin } = await import('@/lib/supabase/server');
       const supabaseAdmin = getSupabaseAdmin();
-      const updatePayload: any = {};
+
+      // Fetch existing shipping_address first so we merge cleanly
+      const { data: existingRows } = await (supabaseAdmin.from('orders') as any)
+        .select('*')
+        .or(`id.eq.${orderId},order_number.eq.${orderId}`)
+        .limit(1);
+
+      const existingRow = existingRows?.[0];
+      const mergedAddress = {
+        ...(existingRow?.shipping_address || {}),
+        ...(mpesa_receipt !== undefined ? { mpesa_receipt } : {}),
+        ...(is_deposit !== undefined ? { is_deposit } : {}),
+        ...(deposit_paid_kes !== undefined ? { deposit_paid_kes } : {}),
+        ...(balance_due_kes !== undefined ? { balance_due_kes } : {}),
+        ...(payment_method !== undefined ? { payment_method } : {}),
+        ...(tailoring_stage !== undefined ? { tailoring_stage } : {}),
+      };
+
+      const updatePayload: any = {
+        shipping_address: mergedAddress,
+      };
       if (fulfillment_status) updatePayload.fulfillment_status = fulfillment_status;
       if (payment_status) updatePayload.payment_status = payment_status;
       if (mpesa_receipt) updatePayload.mpesa_receipt = mpesa_receipt;
@@ -341,20 +447,27 @@ export async function PATCH(request: Request) {
         .select('*');
 
       if (data && data[0] && !targetOrder) {
+        const addr = data[0].shipping_address || {};
         targetOrder = {
           id: data[0].id,
           order_number: data[0].order_number,
           customer_name: data[0].customer_name,
           customer_email: data[0].customer_email,
           customer_phone: data[0].customer_phone,
-          delivery_location: data[0].shipping_address?.town || 'Nairobi',
-          shipping_address: data[0].shipping_address || {},
-          items: data[0].shipping_address?.items || [],
+          delivery_location: addr.town || 'Nairobi',
+          shipping_address: addr,
+          items: addr.items || [],
           total_amount_kes: data[0].total_amount_kes || 0,
           currency: data[0].currency || 'KES',
           payment_status: data[0].payment_status || 'pending',
           fulfillment_status: data[0].fulfillment_status || 'pending',
-          order_method: 'website',
+          order_method: addr.order_method || 'website',
+          payment_method: addr.payment_method,
+          mpesa_receipt: data[0].mpesa_receipt || addr.mpesa_receipt,
+          is_deposit: addr.is_deposit || false,
+          deposit_paid_kes: addr.deposit_paid_kes,
+          balance_due_kes: addr.balance_due_kes,
+          tailoring_stage: addr.tailoring_stage,
           created_at: data[0].created_at,
         };
       }
