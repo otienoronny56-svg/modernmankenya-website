@@ -96,19 +96,64 @@ export async function GET(req: NextRequest) {
           balance_due_kes: 0,
         };
 
-        const { data: updated } = await (supabaseAdmin.from('orders') as any)
+        const { data: updated, error: updateErr } = await (supabaseAdmin.from('orders') as any)
           .update({
             payment_status: 'paid',
             fulfillment_status:
               existing.fulfillment_status === 'pending' ? 'confirmed' : existing.fulfillment_status,
-            mpesa_receipt: tx.reference,
             shipping_address: mergedAddress,
             special_instructions: `Paid via Paystack (${paymentChannel.toUpperCase()}) • Ref: ${tx.reference}`,
           })
           .eq('order_number', resolvedOrderNumber)
           .select('*');
 
+        if (updateErr) console.error('Paystack verify update error:', updateErr);
         updatedOrderRow = updated?.[0] || existing;
+      } else {
+        // Recover and persist verified order if initial insert missed Supabase
+        const recoveredAddress = {
+          town: tx.metadata?.delivery_location || 'Nairobi',
+          items: [
+            {
+              id: `ps-${tx.reference}`,
+              productId: 'paystack-order',
+              name: 'Modern Man Kenya Commission / Order',
+              priceKes: paidKes,
+              quantity: 1,
+            },
+          ],
+          payment_method: paymentChannel,
+          mpesa_receipt: tx.reference,
+          order_method: 'website',
+          is_deposit: false,
+          deposit_paid_kes: paidKes,
+          balance_due_kes: 0,
+        };
+
+        const { data: inserted, error: insertErr } = await (supabaseAdmin.from('orders') as any)
+          .insert({
+            order_number: resolvedOrderNumber,
+            customer_name: tx.metadata?.customer_name || 'Valued Client',
+            customer_email: tx.customer?.email || '',
+            customer_phone: tx.metadata?.customer_phone || '',
+            shipping_address: recoveredAddress,
+            total_amount_kes: paidKes,
+            currency: 'KES',
+            payment_status: 'paid',
+            fulfillment_status: 'confirmed',
+            special_instructions: `Paid via Paystack (${paymentChannel.toUpperCase()}) • Ref: ${tx.reference}`,
+          })
+          .select('*');
+
+        if (insertErr) console.error('Paystack verify recover insert error:', insertErr);
+        updatedOrderRow = inserted?.[0] || {
+          order_number: resolvedOrderNumber,
+          customer_name: tx.metadata?.customer_name || 'Valued Client',
+          customer_email: tx.customer?.email || '',
+          customer_phone: tx.metadata?.customer_phone || '',
+          shipping_address: recoveredAddress,
+          total_amount_kes: paidKes,
+        };
       }
     } catch (dbErr) {
       console.warn('Supabase Paystack verify update notice:', dbErr);

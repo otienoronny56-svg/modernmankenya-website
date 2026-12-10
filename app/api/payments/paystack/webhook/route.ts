@@ -75,7 +75,6 @@ export async function POST(req: NextRequest) {
                   existing.fulfillment_status === 'pending'
                     ? 'confirmed'
                     : existing.fulfillment_status,
-                mpesa_receipt: tx.reference,
                 shipping_address: mergedAddress,
                 special_instructions: `Paid via Paystack Webhook (${paymentChannel.toUpperCase()}) • Ref: ${tx.reference}`,
               })

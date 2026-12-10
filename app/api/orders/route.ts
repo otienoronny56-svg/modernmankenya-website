@@ -322,7 +322,7 @@ export async function POST(request: Request) {
     try {
       const { getSupabaseAdmin } = await import('@/lib/supabase/server');
       const supabaseAdmin = getSupabaseAdmin();
-      await (supabaseAdmin.from('orders') as any).insert({
+      const { error: insertError } = await (supabaseAdmin.from('orders') as any).insert({
         order_number: newOrderNumber,
         customer_name: newOrder.customer_name,
         customer_email: newOrder.customer_email,
@@ -332,9 +332,11 @@ export async function POST(request: Request) {
         currency: 'KES',
         payment_status: paymentStatus,
         fulfillment_status: fulfillmentStatus,
-        mpesa_receipt: mpesaReceipt || null,
-        special_instructions: `Method: ${orderMethod}${isDeposit ? ` | Deposit KES ${depositKes.toLocaleString()}` : ''}${notes ? ` | ${notes}` : ''}`,
+        special_instructions: `Method: ${orderMethod}${isDeposit ? ` | Deposit KES ${depositKes.toLocaleString()}` : ''}${mpesaReceipt ? ` | Ref: ${mpesaReceipt}` : ''}${notes ? ` | ${notes}` : ''}`,
       });
+      if (insertError) {
+        console.error('Supabase order insert error:', insertError);
+      }
     } catch (dbErr) {
       console.warn('Supabase order insert notice:', dbErr);
     }
@@ -436,9 +438,8 @@ export async function PATCH(request: Request) {
       };
       if (fulfillment_status) updatePayload.fulfillment_status = fulfillment_status;
       if (payment_status) updatePayload.payment_status = payment_status;
-      if (mpesa_receipt) updatePayload.mpesa_receipt = mpesa_receipt;
-      if (mpesa_message) {
-        updatePayload.special_instructions = `M-Pesa Receipt: ${mpesa_receipt || ''} | Message: ${mpesa_message}`;
+      if (mpesa_message || mpesa_receipt) {
+        updatePayload.special_instructions = `M-Pesa Receipt: ${mpesa_receipt || ''} | Message: ${mpesa_message || ''}`;
       }
 
       const { data } = await (supabaseAdmin.from('orders') as any)
