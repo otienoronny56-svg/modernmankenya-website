@@ -172,6 +172,8 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
         image: i.image,
       }));
 
+      const useManualOnly = process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'manual';
+
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -183,6 +185,7 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
           items: formattedItems,
           totalAmountKes: totalKes,
           orderMethod,
+          sendEmailToClient: orderMethod !== 'website' || useManualOnly,
           notes,
         }),
       });

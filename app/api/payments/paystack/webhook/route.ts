@@ -80,21 +80,36 @@ export async function POST(req: NextRequest) {
               })
               .eq('order_number', orderNumber);
 
+            const { dispatchOrderStatusUpdateEmail, dispatchAdminOrderAlert } = await import('@/lib/email');
+            const orderItems = existing.shipping_address?.items || [];
+            const orderTown = existing.shipping_address?.town || 'Nairobi';
+            const orderTotal = existing.total_amount_kes || paidKes;
+
             if (existing.customer_email && existing.customer_email.includes('@')) {
-              const { dispatchOrderStatusUpdateEmail } = await import('@/lib/email');
               await dispatchOrderStatusUpdateEmail({
                 orderNumber,
                 customerName: existing.customer_name || 'Valued Client',
                 customerEmail: existing.customer_email,
                 customerPhone: existing.customer_phone,
-                deliveryLocation: existing.shipping_address?.town || 'Nairobi',
-                items: existing.shipping_address?.items || [],
-                totalAmountKes: existing.total_amount_kes || paidKes,
+                deliveryLocation: orderTown,
+                items: orderItems,
+                totalAmountKes: orderTotal,
                 paymentStatus: 'paid',
                 fulfillmentStatus: 'confirmed',
                 statusChangeType: 'payment',
               });
             }
+
+            await dispatchAdminOrderAlert({
+              orderNumber,
+              customerName: existing.customer_name || 'Valued Client',
+              customerEmail: existing.customer_email || '',
+              customerPhone: existing.customer_phone,
+              deliveryLocation: orderTown,
+              items: orderItems,
+              totalAmountKes: orderTotal,
+              paymentStatus: 'paid',
+            });
           }
         }
       } catch (dbErr) {

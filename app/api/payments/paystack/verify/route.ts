@@ -159,21 +159,38 @@ export async function GET(req: NextRequest) {
       console.warn('Supabase Paystack verify update notice:', dbErr);
     }
 
-    // 3. Send Verified Receipt Email if newly marked paid
-    if (!alreadyPaid && updatedOrderRow?.customer_email && updatedOrderRow.customer_email.includes('@')) {
+    // 3. Send Verified Receipt Email to client + Paid Order Alert to admins (once)
+    if (!alreadyPaid && updatedOrderRow) {
       try {
-        const { dispatchOrderStatusUpdateEmail } = await import('@/lib/email');
-        await dispatchOrderStatusUpdateEmail({
+        const { dispatchOrderStatusUpdateEmail, dispatchAdminOrderAlert } = await import('@/lib/email');
+        const orderItems = updatedOrderRow.shipping_address?.items || [];
+        const orderTown = updatedOrderRow.shipping_address?.town || 'Nairobi';
+        const orderTotal = updatedOrderRow.total_amount_kes || paidKes;
+
+        if (updatedOrderRow.customer_email && updatedOrderRow.customer_email.includes('@')) {
+          await dispatchOrderStatusUpdateEmail({
+            orderNumber: resolvedOrderNumber,
+            customerName: updatedOrderRow.customer_name || 'Valued Client',
+            customerEmail: updatedOrderRow.customer_email,
+            customerPhone: updatedOrderRow.customer_phone,
+            deliveryLocation: orderTown,
+            items: orderItems,
+            totalAmountKes: orderTotal,
+            paymentStatus: 'paid',
+            fulfillmentStatus: 'confirmed',
+            statusChangeType: 'payment',
+          });
+        }
+
+        await dispatchAdminOrderAlert({
           orderNumber: resolvedOrderNumber,
           customerName: updatedOrderRow.customer_name || 'Valued Client',
-          customerEmail: updatedOrderRow.customer_email,
+          customerEmail: updatedOrderRow.customer_email || '',
           customerPhone: updatedOrderRow.customer_phone,
-          deliveryLocation: updatedOrderRow.shipping_address?.town || 'Nairobi',
-          items: updatedOrderRow.shipping_address?.items || [],
-          totalAmountKes: updatedOrderRow.total_amount_kes || paidKes,
+          deliveryLocation: orderTown,
+          items: orderItems,
+          totalAmountKes: orderTotal,
           paymentStatus: 'paid',
-          fulfillmentStatus: 'confirmed',
-          statusChangeType: 'payment',
         });
       } catch (emailErr) {
         console.warn('Paystack verify receipt email notice:', emailErr);

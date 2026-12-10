@@ -80,6 +80,43 @@ export async function sendEmail({
 /**
  * Send Customer & Admin emails when an order is created (Dispatched via sales@modernmanke.com)
  */
+export async function dispatchAdminOrderAlert(orderData: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  deliveryLocation: string;
+  items: Array<{
+    name: string;
+    priceKes: number;
+    quantity: number;
+    size?: string;
+    color?: string;
+  }>;
+  totalAmountKes: number;
+  paymentStatus: 'paid' | 'pending' | 'on_delivery';
+  notes?: string;
+}) {
+  const tasks: Promise<SendEmailResult>[] = [];
+  const salesSender = getDepartmentSenders().sales;
+  const adminEmails = getAdminNotificationEmails();
+
+  for (const adminEmail of adminEmails) {
+    const adminHtml = renderAdminOrderAlert(orderData);
+    tasks.push(
+      sendEmail({
+        from: salesSender,
+        to: adminEmail,
+        subject: `🛎️ ${orderData.paymentStatus === 'paid' ? 'Paid Order' : 'New Order'}: ${orderData.orderNumber} (KES ${orderData.totalAmountKes.toLocaleString()})`,
+        html: adminHtml,
+        replyTo: orderData.customerEmail || undefined,
+      })
+    );
+  }
+
+  return Promise.allSettled(tasks);
+}
+
 export async function dispatchOrderEmails(orderData: {
   orderNumber: string;
   customerName: string;
@@ -208,12 +245,12 @@ export async function dispatchPasswordResetEmail({ email, resetUrl }: { email: s
 }
 
 /**
- * Send Welcome Email to New Member & Alert Admins (info@modernmanke.com)
+ * Send Welcome Email to New Member (info@modernmanke.com)
+ * (Admin registration alerts removed to keep inbox focused on orders, bookings & inquiries)
  */
 export async function dispatchNewMemberEmails({
   fullName,
   email,
-  phone,
 }: {
   fullName: string;
   email: string;
@@ -222,7 +259,6 @@ export async function dispatchNewMemberEmails({
   const tasks: Promise<SendEmailResult>[] = [];
   const infoSender = getDepartmentSenders().info;
 
-  // 1. Send Welcome Email to New Client
   if (email && email.includes('@') && !email.includes('example.com')) {
     const welcomeHtml = renderWelcomeMemberEmail({ fullName, email });
     tasks.push(
@@ -231,21 +267,6 @@ export async function dispatchNewMemberEmails({
         to: email,
         subject: `Welcome to Modern Man Kenya • Your Bespoke Membership`,
         html: welcomeHtml,
-      })
-    );
-  }
-
-  // 2. Alert Atelier Admins of New Registration
-  const adminEmails = getAdminNotificationEmails();
-  for (const adminEmail of adminEmails) {
-    const adminHtml = renderAdminNewMemberAlert({ fullName, email, phone });
-    tasks.push(
-      sendEmail({
-        from: infoSender,
-        to: adminEmail,
-        subject: `🛎️ New VIP Member Registered: ${fullName} (${email})`,
-        html: adminHtml,
-        replyTo: email,
       })
     );
   }
@@ -316,18 +337,6 @@ export async function dispatchOrderStatusUpdateEmail(data: OrderStatusEmailData)
     subject,
     html,
   });
-
-  // Also send an audit trail copy to Ronny / admin team
-  const adminEmails = getAdminNotificationEmails();
-  for (const adminEmail of adminEmails) {
-    sendEmail({
-      from: salesSender,
-      to: adminEmail,
-      subject: `[Atelier Audit] Status Updated for #${data.orderNumber} • ${data.fulfillmentStatus.toUpperCase()}`,
-      html,
-      replyTo: data.customerEmail,
-    }).catch((err) => console.warn('Admin status audit email notice:', err));
-  }
 
   return res;
 }
