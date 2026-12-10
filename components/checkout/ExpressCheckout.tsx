@@ -126,7 +126,16 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
 
   const subtotalKes = getSubtotalKes();
   const freeShippingThreshold = 50000;
-  const shippingCost = subtotalKes >= freeShippingThreshold || items.length === 0 ? 0 : 2500;
+  const nairobiKeywords = [
+    'nairobi', 'kilimani', 'westlands', 'karen', 'kileleshwa', 'lavington',
+    'runda', 'muthaiga', 'gigiri', 'langata', 'south b', 'south c',
+    'upper hill', 'cbd', 'tubman', 'trust mansion', 'parklands', 'riverside',
+    'hurlingham', 'kasarani', 'roysambu', 'ruaka', 'embakasi', 'pickup', 'atelier',
+  ];
+  const locLower = deliveryLocation.toLowerCase();
+  const isNairobiDelivery = !locLower.trim() || nairobiKeywords.some((kw) => locLower.includes(kw));
+  const shippingCost =
+    items.length === 0 || isNairobiDelivery || subtotalKes >= freeShippingThreshold ? 0 : 2500;
   const totalKes = subtotalKes + shippingCost;
 
   const validateForm = () => {
@@ -705,7 +714,9 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
           </span>
         </div>
         <div className="text-right text-[11px] text-slate-500 dark:text-slate-400">
-          <span>Delivery: {shippingCost === 0 ? 'Complimentary' : 'KES 2,500'}</span>
+          <span>
+            Delivery: {shippingCost === 0 ? (isNairobiDelivery ? 'Complimentary (Nairobi)' : 'Complimentary') : 'KES 2,500 (Outside Nairobi)'}
+          </span>
         </div>
       </div>
 
