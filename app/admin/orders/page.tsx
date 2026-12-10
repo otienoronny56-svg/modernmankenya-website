@@ -122,7 +122,7 @@ export default function AdminOrdersPage() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/orders');
+      const res = await fetch('/api/orders', { cache: 'no-store' });
       const data = await res.json();
       if (data.orders) {
         setOrders(data.orders);
@@ -184,6 +184,9 @@ export default function AdminOrdersPage() {
       });
 
       const data = await res.json();
+      if (!res.ok || data.success === false) {
+        throw new Error(data.error || 'Failed to update order status');
+      }
 
       if (data.emailSent) {
         setActionNotice({

@@ -43,7 +43,8 @@ export default function OfficialReceiptPage() {
           if (ref) {
             try {
               const vRes = await fetch(
-                `/api/payments/paystack/verify?reference=${encodeURIComponent(ref)}&orderNumber=${encodeURIComponent(orderNumber)}`
+                `/api/payments/paystack/verify?reference=${encodeURIComponent(ref)}&orderNumber=${encodeURIComponent(orderNumber)}`,
+                { cache: 'no-store' }
               );
               const vData = await vRes.json();
               if (active && vData.verified) {
@@ -55,7 +56,9 @@ export default function OfficialReceiptPage() {
           }
         }
 
-        const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(orderNumber)}`);
+        const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(orderNumber)}`, {
+          cache: 'no-store',
+        });
         const data = await res.json();
         if (!active) return;
         if (data.success && data.order) {

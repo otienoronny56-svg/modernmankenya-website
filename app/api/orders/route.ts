@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase/client';
 import { dispatchOrderEmails } from '@/lib/email';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface OrderItem {
   id: string;
@@ -322,20 +326,24 @@ export async function POST(request: Request) {
     try {
       const { getSupabaseAdmin } = await import('@/lib/supabase/server');
       const supabaseAdmin = getSupabaseAdmin();
-      const { error: insertError } = await (supabaseAdmin.from('orders') as any).insert({
-        order_number: newOrderNumber,
-        customer_name: newOrder.customer_name,
-        customer_email: newOrder.customer_email,
-        customer_phone: newOrder.customer_phone,
-        shipping_address: shippingPayload,
-        total_amount_kes: newOrder.total_amount_kes,
-        currency: 'KES',
-        payment_status: paymentStatus,
-        fulfillment_status: fulfillmentStatus,
-        special_instructions: `Method: ${orderMethod}${isDeposit ? ` | Deposit KES ${depositKes.toLocaleString()}` : ''}${mpesaReceipt ? ` | Ref: ${mpesaReceipt}` : ''}${notes ? ` | ${notes}` : ''}`,
-      });
+      const { data: insertedRows, error: insertError } = await (supabaseAdmin.from('orders') as any)
+        .insert({
+          order_number: newOrderNumber,
+          customer_name: newOrder.customer_name,
+          customer_email: newOrder.customer_email,
+          customer_phone: newOrder.customer_phone,
+          shipping_address: shippingPayload,
+          total_amount_kes: newOrder.total_amount_kes,
+          currency: 'KES',
+          payment_status: paymentStatus,
+          fulfillment_status: fulfillmentStatus,
+          special_instructions: `Method: ${orderMethod}${isDeposit ? ` | Deposit KES ${depositKes.toLocaleString()}` : ''}${mpesaReceipt ? ` | Ref: ${mpesaReceipt}` : ''}${notes ? ` | ${notes}` : ''}`,
+        })
+        .select('id');
       if (insertError) {
         console.error('Supabase order insert error:', insertError);
+      } else if (insertedRows?.[0]?.id) {
+        newOrder.id = insertedRows[0].id;
       }
     } catch (dbErr) {
       console.warn('Supabase order insert notice:', dbErr);
@@ -411,69 +419,87 @@ export async function PATCH(request: Request) {
       targetOrder = ord;
     }
 
-    // Update directly in Supabase
+    // Update directly in Supabase (safely handle UUID id vs MMK-* order_number)
+    const isUuid = UUID_REGEX.test(String(orderId || '').trim());
+    const matchColumn = isUuid ? 'id' : 'order_number';
+    const matchValue = String(orderId || '').trim();
+
     try {
       const { getSupabaseAdmin } = await import('@/lib/supabase/server');
       const supabaseAdmin = getSupabaseAdmin();
 
       // Fetch existing shipping_address first so we merge cleanly
-      const { data: existingRows } = await (supabaseAdmin.from('orders') as any)
+      const { data: existingRows, error: fetchErr } = await (supabaseAdmin.from('orders') as any)
         .select('*')
-        .or(`id.eq.${orderId},order_number.eq.${orderId}`)
+        .eq(matchColumn, matchValue)
         .limit(1);
 
+      if (fetchErr) {
+        console.error('Supabase order lookup error:', fetchErr);
+      }
+
       const existingRow = existingRows?.[0];
-      const mergedAddress = {
-        ...(existingRow?.shipping_address || {}),
-        ...(mpesa_receipt !== undefined ? { mpesa_receipt } : {}),
-        ...(is_deposit !== undefined ? { is_deposit } : {}),
-        ...(deposit_paid_kes !== undefined ? { deposit_paid_kes } : {}),
-        ...(balance_due_kes !== undefined ? { balance_due_kes } : {}),
-        ...(payment_method !== undefined ? { payment_method } : {}),
-        ...(tailoring_stage !== undefined ? { tailoring_stage } : {}),
-      };
-
-      const updatePayload: any = {
-        shipping_address: mergedAddress,
-      };
-      if (fulfillment_status) updatePayload.fulfillment_status = fulfillment_status;
-      if (payment_status) updatePayload.payment_status = payment_status;
-      if (mpesa_message || mpesa_receipt) {
-        updatePayload.special_instructions = `M-Pesa Receipt: ${mpesa_receipt || ''} | Message: ${mpesa_message || ''}`;
-      }
-
-      const { data } = await (supabaseAdmin.from('orders') as any)
-        .update(updatePayload)
-        .or(`id.eq.${orderId},order_number.eq.${orderId}`)
-        .select('*');
-
-      if (data && data[0] && !targetOrder) {
-        const addr = data[0].shipping_address || {};
-        targetOrder = {
-          id: data[0].id,
-          order_number: data[0].order_number,
-          customer_name: data[0].customer_name,
-          customer_email: data[0].customer_email,
-          customer_phone: data[0].customer_phone,
-          delivery_location: addr.town || 'Nairobi',
-          shipping_address: addr,
-          items: addr.items || [],
-          total_amount_kes: data[0].total_amount_kes || 0,
-          currency: data[0].currency || 'KES',
-          payment_status: data[0].payment_status || 'pending',
-          fulfillment_status: data[0].fulfillment_status || 'pending',
-          order_method: addr.order_method || 'website',
-          payment_method: addr.payment_method,
-          mpesa_receipt: data[0].mpesa_receipt || addr.mpesa_receipt,
-          is_deposit: addr.is_deposit || false,
-          deposit_paid_kes: addr.deposit_paid_kes,
-          balance_due_kes: addr.balance_due_kes,
-          tailoring_stage: addr.tailoring_stage,
-          created_at: data[0].created_at,
+      if (existingRow) {
+        const mergedAddress = {
+          ...(existingRow.shipping_address || {}),
+          ...(mpesa_receipt !== undefined ? { mpesa_receipt } : {}),
+          ...(is_deposit !== undefined ? { is_deposit } : {}),
+          ...(deposit_paid_kes !== undefined ? { deposit_paid_kes } : {}),
+          ...(balance_due_kes !== undefined ? { balance_due_kes } : {}),
+          ...(payment_method !== undefined ? { payment_method } : {}),
+          ...(tailoring_stage !== undefined ? { tailoring_stage } : {}),
         };
+
+        const updatePayload: any = {
+          shipping_address: mergedAddress,
+        };
+        if (fulfillment_status) updatePayload.fulfillment_status = fulfillment_status;
+        if (payment_status) updatePayload.payment_status = payment_status;
+        if (mpesa_message || mpesa_receipt) {
+          updatePayload.special_instructions = `M-Pesa Receipt: ${mpesa_receipt || ''} | Message: ${mpesa_message || ''}`;
+        }
+
+        const { data, error: updateErr } = await (supabaseAdmin.from('orders') as any)
+          .update(updatePayload)
+          .eq('id', existingRow.id)
+          .select('*');
+
+        if (updateErr) {
+          console.error('Supabase order update error:', updateErr);
+          return NextResponse.json(
+            { success: false, error: updateErr.message || 'Database update failed' },
+            { status: 500 }
+          );
+        }
+
+        if (data && data[0]) {
+          const addr = data[0].shipping_address || {};
+          targetOrder = {
+            id: data[0].id,
+            order_number: data[0].order_number,
+            customer_name: data[0].customer_name,
+            customer_email: data[0].customer_email,
+            customer_phone: data[0].customer_phone,
+            delivery_location: addr.town || 'Nairobi',
+            shipping_address: addr,
+            items: addr.items || [],
+            total_amount_kes: data[0].total_amount_kes || 0,
+            currency: data[0].currency || 'KES',
+            payment_status: data[0].payment_status || 'pending',
+            fulfillment_status: data[0].fulfillment_status || 'pending',
+            order_method: addr.order_method || 'website',
+            payment_method: addr.payment_method,
+            mpesa_receipt: addr.mpesa_receipt,
+            is_deposit: addr.is_deposit || false,
+            deposit_paid_kes: addr.deposit_paid_kes,
+            balance_due_kes: addr.balance_due_kes,
+            tailoring_stage: addr.tailoring_stage,
+            created_at: data[0].created_at,
+          };
+        }
       }
-    } catch (err) {
-      console.warn('Supabase order status update notice:', err);
+    } catch (err: any) {
+      console.error('Supabase order status update notice:', err);
     }
 
     let emailSent = false;
