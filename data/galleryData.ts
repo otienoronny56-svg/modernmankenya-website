@@ -384,6 +384,33 @@ export const SARTORIAL_GALLERY_ITEMS: GalleryItem[] = [
     "aspect": "portrait"
   },
   {
+    "id": "kid-35",
+    "title": "Junior Captain",
+    "tag": "Pilot Uniform",
+    "category": "modern-kids",
+    "image": "/images/ELON_0957.jpg.jpeg",
+    "images": [
+      "/images/ELON_0957.jpg.jpeg",
+      "/images/ELON_0940.jpg.jpeg",
+      "/images/ELON_0949.jpg.jpeg",
+      "/images/ELON_0958.jpg.jpeg",
+      "/images/ELON_0916.jpg.jpeg"
+    ],
+    "aspect": "portrait"
+  },
+  {
+    "id": "kid-36",
+    "title": "Nairobi Junior Polo Set",
+    "tag": "Smart Casual",
+    "category": "modern-kids",
+    "image": "/images/ELON_1010.jpg.jpeg",
+    "images": [
+      "/images/ELON_1010.jpg.jpeg",
+      "/images/ELON_1002.jpg.jpeg"
+    ],
+    "aspect": "portrait"
+  },
+  {
     "id": "exec-latest-1",
     "title": "Advocate Pinstripe",
     "tag": "Legal Bespoke",
