@@ -199,12 +199,10 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
         }).catch(() => {});
       }
 
-      // Check Payment Gateway Mode ('paystack' vs 'stk' vs 'manual')
-      const isPaystackMode = process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'paystack';
-      const isStkMode = process.env.NEXT_PUBLIC_MPESA_MODE === 'stk';
-
       if (orderMethod === 'website') {
-        if (isPaystackMode) {
+        const useManualOnly = process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'manual';
+
+        if (!useManualOnly) {
           try {
             const psRes = await fetch('/api/payments/paystack/initialize', {
               method: 'POST',
@@ -230,13 +228,8 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
           }
         }
 
-        if (isStkMode) {
-          setPendingOrderForStk(order);
-          setStkModalOpen(true);
-        } else {
-          setPendingOrderForManual(order);
-          setManualPaybillModalOpen(true);
-        }
+        setPendingOrderForManual(order);
+        setManualPaybillModalOpen(true);
         return;
       }
 
@@ -733,11 +726,7 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
-              <span>
-                {process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'paystack'
-                  ? 'Pay Now (M-Pesa / Visa / Mastercard)'
-                  : 'Complete Order & Pay via M-Pesa'}
-              </span>
+              <span>Pay Now (M-Pesa / Visa / Mastercard)</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}
