@@ -199,10 +199,37 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
         }).catch(() => {});
       }
 
-      // Check M-Pesa Checkout Mode ('stk' vs 'manual' default)
+      // Check Payment Gateway Mode ('paystack' vs 'stk' vs 'manual')
+      const isPaystackMode = process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'paystack';
       const isStkMode = process.env.NEXT_PUBLIC_MPESA_MODE === 'stk';
 
       if (orderMethod === 'website') {
+        if (isPaystackMode) {
+          try {
+            const psRes = await fetch('/api/payments/paystack/initialize', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderNumber: order.order_number,
+                email: customerEmail,
+                amountKes: totalKes,
+                customerName,
+                customerPhone,
+                deliveryLocation,
+              }),
+            });
+            const psData = await psRes.json();
+            if (psRes.ok && psData.success && psData.authorization_url) {
+              clearCart();
+              window.location.href = psData.authorization_url;
+              return;
+            }
+            console.warn('Paystack init fallback to manual Paybill:', psData.error);
+          } catch (psErr) {
+            console.warn('Paystack init error, falling back to manual Paybill:', psErr);
+          }
+        }
+
         if (isStkMode) {
           setPendingOrderForStk(order);
           setStkModalOpen(true);
@@ -706,7 +733,11 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ onSuccess }) =
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
-              <span>Complete Order & Pay via M-Pesa</span>
+              <span>
+                {process.env.NEXT_PUBLIC_PAYMENT_GATEWAY === 'paystack'
+                  ? 'Pay Now (M-Pesa / Visa / Mastercard)'
+                  : 'Complete Order & Pay via M-Pesa'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}

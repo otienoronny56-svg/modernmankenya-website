@@ -26,6 +26,7 @@ export default function OfficialReceiptPage() {
   const [order, setOrder] = useState<StoredOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [paystackVerifiedBanner, setPaystackVerifiedBanner] = useState(false);
 
   useEffect(() => {
     if (!orderNumber) return;
@@ -35,6 +36,25 @@ export default function OfficialReceiptPage() {
       setLoading(true);
       setError(null);
       try {
+        // If returning from Paystack checkout, verify transaction first
+        if (typeof window !== 'undefined') {
+          const qs = new URLSearchParams(window.location.search);
+          const ref = qs.get('reference') || qs.get('trxref');
+          if (ref) {
+            try {
+              const vRes = await fetch(
+                `/api/payments/paystack/verify?reference=${encodeURIComponent(ref)}&orderNumber=${encodeURIComponent(orderNumber)}`
+              );
+              const vData = await vRes.json();
+              if (active && vData.verified) {
+                setPaystackVerifiedBanner(true);
+              }
+            } catch (vErr) {
+              console.warn('Paystack verify notice:', vErr);
+            }
+          }
+        }
+
         const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(orderNumber)}`);
         const data = await res.json();
         if (!active) return;
@@ -118,6 +138,14 @@ export default function OfficialReceiptPage() {
     <div className="min-h-screen bg-slate-100 print:bg-white py-8 sm:py-12 px-4 print:p-0">
       {/* Top Action Bar (Hidden when printing/saving as PDF) */}
       <div className="max-w-3xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        {paystackVerifiedBanner && (
+          <div className="w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2 shadow-xs">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <span>
+              Payment verified! Your official receipt has been issued and emailed to you.
+            </span>
+          </div>
+        )}
         <Link
           href="/account"
           className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-600 hover:text-brand-navy transition-colors"
