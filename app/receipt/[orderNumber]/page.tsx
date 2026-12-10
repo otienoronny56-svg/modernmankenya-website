@@ -138,12 +138,12 @@ export default function OfficialReceiptPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-100 print:bg-white py-8 sm:py-12 px-4 print:p-0">
+    <div className="min-h-screen bg-slate-100 dark:bg-[#0B101D] print:bg-white py-8 sm:py-12 px-4 print:p-0 transition-colors">
       {/* Top Action Bar (Hidden when printing/saving as PDF) */}
       <div className="max-w-3xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         {paystackVerifiedBanner && (
-          <div className="w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2 shadow-xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          <div className="w-full p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center space-x-2 shadow-xs">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
             <span>
               Payment verified! Your official receipt has been issued and emailed to you.
             </span>
@@ -151,7 +151,7 @@ export default function OfficialReceiptPage() {
         )}
         <Link
           href="/account"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-600 hover:text-brand-navy transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-navy dark:hover:text-brand-gold transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Account</span>

@@ -27,7 +27,9 @@ import {
   Printer,
   Scissors,
   Trash2,
-  Receipt
+  Receipt,
+  LayoutGrid,
+  List
 } from 'lucide-react';
 import { formatCurrencyPrice } from '@/lib/currency';
 import type { StoredOrder } from '@/app/api/orders/route';
@@ -78,6 +80,8 @@ export default function AdminOrdersPage() {
   // Action status & notification toast
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
   // Walk-In / WhatsApp Manual Order Modal State
   const [isNewOrderModalOpen, setIsNewOrderModalOpen] = useState(false);
@@ -496,24 +500,54 @@ export default function AdminOrdersPage() {
       )}
 
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-[10px] uppercase font-bold tracking-luxury text-brand-gold bg-brand-navy px-2.5 py-1 rounded inline-block mb-2">
+          <span className="text-[10px] uppercase font-bold tracking-luxury text-brand-gold bg-brand-navy px-2.5 py-1 rounded inline-block mb-2 border border-brand-gold/30">
             Client Orders & Dispatch Control
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy dark:text-white">
             Orders & Revenue Management
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Issue official receipts, record walk-in or WhatsApp sales, and track bespoke commissions.
           </p>
         </div>
 
-        <div className="flex items-center space-x-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Table / Cards View Switcher */}
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131A2C] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold flex items-center space-x-1 transition-colors cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-brand-navy text-brand-gold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy dark:hover:text-white'
+              }`}
+              title="Compact Table View"
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold flex items-center space-x-1 transition-colors cursor-pointer ${
+                viewMode === 'cards'
+                  ? 'bg-brand-navy text-brand-gold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy dark:hover:text-white'
+              }`}
+              title="Detailed Cards View"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Cards</span>
+            </button>
+          </div>
+
           <button
             onClick={fetchOrders}
             disabled={loading}
-            className="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-1.5 shadow-xs cursor-pointer"
+            className="p-2.5 bg-white dark:bg-[#131A2C] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-1.5 shadow-xs cursor-pointer"
             title="Refresh Orders"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -523,7 +557,7 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setIsNewOrderModalOpen(true)}
-            className="px-4 py-2.5 bg-brand-navy hover:bg-brand-gold text-white hover:text-brand-navy rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
+            className="px-4 py-2.5 bg-brand-navy hover:bg-brand-gold text-white hover:text-brand-navy rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center space-x-1.5 cursor-pointer border border-brand-gold/30"
           >
             <Plus className="w-4 h-4 text-brand-gold" />
             <span>New Walk-In / WhatsApp Order</span>
@@ -534,17 +568,17 @@ export default function AdminOrdersPage() {
       {/* 4 Financial & Order Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Revenue */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-[#131A2C] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Revenue
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-brand-navy font-mono">
+            <div className="text-2xl font-bold text-brand-navy dark:text-white font-mono">
               {formatCurrencyPrice(analytics?.totalRevenueKes || 0, 'KES')}
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
@@ -554,37 +588,37 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Card 2: Orders Paid */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-[#131A2C] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Payments Verified
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-brand-navy font-mono">
+            <div className="text-2xl font-bold text-brand-navy dark:text-white font-mono">
               {counts.paid} Paid
             </div>
-            <div className="text-[11px] text-amber-700 mt-0.5 font-medium">
+            <div className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5 font-medium">
               {counts.unpaid} pending payment verification
             </div>
           </div>
         </div>
 
         {/* Card 3: Pending Fulfillment */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-[#131A2C] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Pending Cutting
             </span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-amber-600 font-mono">
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 font-mono">
               {counts.pending} In Queue
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
@@ -594,17 +628,17 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Card 4: Dispatched / Delivered */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-[#131A2C] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Completed Handover
             </span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 text-brand-navy flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-brand-navy dark:text-brand-gold flex items-center justify-center font-bold">
               <Truck className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-brand-navy font-mono">
+            <div className="text-2xl font-bold text-brand-navy dark:text-white font-mono">
               {counts.dispatched + counts.delivered} Dispatched
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
@@ -615,7 +649,7 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Comprehensive Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3.5">
+      <div className="bg-white dark:bg-[#131A2C] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
         
         {/* Row 1: Search & Sort */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -627,7 +661,7 @@ export default function AdminOrdersPage() {
               placeholder="Search by Order #, Client Name, Email, Phone, Town, or Item Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-navy"
+              className="w-full pl-9 pr-9 py-2 bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-brand-navy dark:focus:border-brand-gold"
             />
             {searchQuery && (
               <button
@@ -642,46 +676,46 @@ export default function AdminOrdersPage() {
           {/* Quick Controls: Payment Filter, Channel Filter, Sort */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Payment Filter */}
-            <div className="flex items-center space-x-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+            <div className="flex items-center space-x-1 bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1">
               <CreditCard className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
               >
-                <option value="all">All Payments ({counts.all})</option>
-                <option value="paid">Paid Only ({counts.paid})</option>
-                <option value="pending">Pending Payment ({counts.unpaid})</option>
-                <option value="on_delivery">On Delivery</option>
+                <option value="all" className="dark:bg-[#131A2C]">All Payments ({counts.all})</option>
+                <option value="paid" className="dark:bg-[#131A2C]">Paid Only ({counts.paid})</option>
+                <option value="pending" className="dark:bg-[#131A2C]">Pending Payment ({counts.unpaid})</option>
+                <option value="on_delivery" className="dark:bg-[#131A2C]">On Delivery</option>
               </select>
             </div>
 
             {/* Channel Filter */}
-            <div className="flex items-center space-x-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+            <div className="flex items-center space-x-1 bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase">Channel:</span>
               <select
                 value={channelFilter}
                 onChange={(e) => setChannelFilter(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
               >
-                <option value="all">All Channels</option>
-                <option value="website">Website ({counts.website})</option>
-                <option value="whatsapp">WhatsApp ({counts.whatsapp})</option>
+                <option value="all" className="dark:bg-[#131A2C]">All Channels</option>
+                <option value="website" className="dark:bg-[#131A2C]">Website ({counts.website})</option>
+                <option value="whatsapp" className="dark:bg-[#131A2C]">WhatsApp ({counts.whatsapp})</option>
               </select>
             </div>
 
             {/* Sort Selector */}
-            <div className="flex items-center space-x-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+            <div className="flex items-center space-x-1 bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
               >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="amount_desc">Highest Value</option>
-                <option value="amount_asc">Lowest Value</option>
+                <option value="newest" className="dark:bg-[#131A2C]">Newest First</option>
+                <option value="oldest" className="dark:bg-[#131A2C]">Oldest First</option>
+                <option value="amount_desc" className="dark:bg-[#131A2C]">Highest Value</option>
+                <option value="amount_asc" className="dark:bg-[#131A2C]">Lowest Value</option>
               </select>
             </div>
 
@@ -689,7 +723,7 @@ export default function AdminOrdersPage() {
             {hasActiveFilters && (
               <button
                 onClick={clearAllFilters}
-                className="px-2.5 py-1 text-xs text-rose-600 hover:text-rose-800 font-semibold underline cursor-pointer"
+                className="px-2.5 py-1 text-xs text-rose-600 dark:text-rose-400 hover:text-rose-800 font-semibold underline cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -698,30 +732,30 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Row 2: Fulfillment Status Tabs with Live Badges */}
-        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100 dark:border-slate-800">
           {[
             { id: 'all', label: 'All Orders', count: counts.all },
-            { id: 'pending', label: 'Pending Approval', count: counts.pending, color: 'text-amber-700 bg-amber-50' },
-            { id: 'confirmed', label: 'Confirmed & In Cutting', count: counts.confirmed, color: 'text-emerald-700 bg-emerald-50' },
-            { id: 'dispatched', label: 'Dispatched', count: counts.dispatched, color: 'text-blue-700 bg-blue-50' },
-            { id: 'delivered', label: 'Delivered', count: counts.delivered, color: 'text-slate-700 bg-slate-100' },
-            { id: 'cancelled', label: 'Cancelled', count: counts.cancelled, color: 'text-rose-700 bg-rose-50' },
+            { id: 'pending', label: 'Pending Approval', count: counts.pending },
+            { id: 'confirmed', label: 'Confirmed & In Cutting', count: counts.confirmed },
+            { id: 'dispatched', label: 'Dispatched', count: counts.dispatched },
+            { id: 'delivered', label: 'Delivered', count: counts.delivered },
+            { id: 'cancelled', label: 'Cancelled', count: counts.cancelled },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setFulfillmentFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center space-x-1.5 cursor-pointer ${
                 fulfillmentFilter === tab.id
-                  ? 'bg-brand-navy text-white shadow-xs font-bold'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-brand-navy dark:bg-brand-gold text-white dark:text-brand-navy shadow-xs font-bold'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
                   fulfillmentFilter === tab.id
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white text-slate-600 border border-slate-200'
+                    ? 'bg-white/20 dark:bg-brand-navy/20 text-white dark:text-brand-navy'
+                    : 'bg-white dark:bg-[#0F1525] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                 }`}
               >
                 {tab.count}
@@ -734,14 +768,14 @@ export default function AdminOrdersPage() {
       {/* Orders List Table / Cards */}
       <div className="space-y-4">
         {loading ? (
-          <div className="py-20 text-center text-slate-400 space-y-2 bg-white rounded-2xl border border-slate-200">
+          <div className="py-20 text-center text-slate-400 space-y-2 bg-white dark:bg-[#131A2C] rounded-2xl border border-slate-200 dark:border-slate-800">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand-gold" />
             <p className="text-xs">Loading atelier order records...</p>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="py-20 bg-white rounded-2xl border border-slate-200 text-center text-slate-500 space-y-3">
-            <ShoppingBag className="w-10 h-10 mx-auto text-slate-300" />
-            <h3 className="font-serif text-lg font-bold text-slate-700">No Orders Match Current Filters</h3>
+          <div className="py-20 bg-white dark:bg-[#131A2C] rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400 space-y-3">
+            <ShoppingBag className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+            <h3 className="font-serif text-lg font-bold text-slate-700 dark:text-white">No Orders Match Current Filters</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
               {searchQuery || fulfillmentFilter !== 'all' || paymentFilter !== 'all' || channelFilter !== 'all'
                 ? 'Try broadening your search term or resetting the filters.'
@@ -755,6 +789,284 @@ export default function AdminOrdersPage() {
                 Clear All Filters
               </button>
             )}
+          </div>
+        ) : viewMode === 'table' ? (
+          <div className="bg-white dark:bg-[#131A2C] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-50 dark:bg-[#0F1525] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th className="py-3.5 px-4">Order</th>
+                    <th className="py-3.5 px-4">Client</th>
+                    <th className="py-3.5 px-4 hidden lg:table-cell">Items</th>
+                    <th className="py-3.5 px-4 text-right">Amount</th>
+                    <th className="py-3.5 px-4">Payment</th>
+                    <th className="py-3.5 px-4">Order Status</th>
+                    <th className="py-3.5 px-4 hidden xl:table-cell">Tailoring</th>
+                    <th className="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredOrders.map((order) => {
+                    const cleanPhone = (order.customer_phone || '').replace(/[^0-9]/g, '');
+                    const isUpdating = updatingId === order.id;
+                    const isExpanded = expandedOrderId === order.id;
+
+                    return (
+                      <React.Fragment key={order.id}>
+                        <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                          {/* Order # & Date */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                              className="font-mono font-black text-brand-navy dark:text-brand-gold hover:underline flex items-center space-x-1 cursor-pointer"
+                              title="Click to view full items & delivery details"
+                            >
+                              <span>#{order.order_number}</span>
+                              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                            </button>
+                            <div className="text-[10px] text-slate-400 mt-0.5">
+                              {new Date(order.created_at).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </div>
+                          </td>
+
+                          {/* Client */}
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white">{order.customer_name}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                              {order.customer_phone || order.customer_email || '—'}
+                            </div>
+                          </td>
+
+                          {/* Items summary */}
+                          <td className="py-3.5 px-4 hidden lg:table-cell max-w-[220px]">
+                            <div className="truncate font-medium text-slate-700 dark:text-slate-300">
+                              {order.items.map((i) => `${i.quantity || 1}× ${i.name}`).join(', ')}
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate">
+                              {order.delivery_location}
+                            </div>
+                          </td>
+
+                          {/* Amount */}
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div className="font-mono font-bold text-brand-navy dark:text-white">
+                              {formatCurrencyPrice(order.total_amount_kes, 'KES')}
+                            </div>
+                            {order.is_deposit && (order.balance_due_kes || 0) > 0 && (
+                              <div className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">
+                                Bal: KES {(order.balance_due_kes || 0).toLocaleString()}
+                              </div>
+                            )}
+                          </td>
+
+                          {/* Payment Selector */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <select
+                              value={order.payment_status}
+                              disabled={isUpdating}
+                              onChange={(e) =>
+                                handleUpdateStatus(
+                                  order.id,
+                                  undefined,
+                                  e.target.value as StoredOrder['payment_status']
+                                )
+                              }
+                              className={`text-[11px] px-2 py-1 rounded-md font-bold border cursor-pointer focus:outline-none ${
+                                order.payment_status === 'paid'
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                                  : 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+                              }`}
+                            >
+                              <option value="pending" className="dark:bg-[#131A2C]">• Pending</option>
+                              <option value="paid" className="dark:bg-[#131A2C]">✓ Paid</option>
+                              <option value="on_delivery" className="dark:bg-[#131A2C]">On Delivery</option>
+                            </select>
+                          </td>
+
+                          {/* Order Status + 1-Click Next Step */}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-1.5">
+                              <select
+                                value={order.fulfillment_status}
+                                disabled={isUpdating}
+                                onChange={(e) =>
+                                  handleUpdateStatus(
+                                    order.id,
+                                    e.target.value as StoredOrder['fulfillment_status']
+                                  )
+                                }
+                                className="text-[11px] bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+                              >
+                                <option value="pending" className="dark:bg-[#131A2C]">Pending</option>
+                                <option value="confirmed" className="dark:bg-[#131A2C]">Confirmed</option>
+                                <option value="dispatched" className="dark:bg-[#131A2C]">Dispatched</option>
+                                <option value="delivered" className="dark:bg-[#131A2C]">Delivered</option>
+                                <option value="cancelled" className="dark:bg-[#131A2C]">Cancelled</option>
+                              </select>
+
+                              {order.fulfillment_status === 'pending' && (
+                                <button
+                                  type="button"
+                                  disabled={isUpdating}
+                                  onClick={() => handleUpdateStatus(order.id, 'confirmed')}
+                                  className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                  title="Approve & Email Client"
+                                >
+                                  Approve →
+                                </button>
+                              )}
+                              {order.fulfillment_status === 'confirmed' && (
+                                <button
+                                  type="button"
+                                  disabled={isUpdating}
+                                  onClick={() => handleUpdateStatus(order.id, 'dispatched')}
+                                  className="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                  title="Dispatch & Email Client"
+                                >
+                                  Dispatch →
+                                </button>
+                              )}
+                              {order.fulfillment_status === 'dispatched' && (
+                                <button
+                                  type="button"
+                                  disabled={isUpdating}
+                                  onClick={() => handleUpdateStatus(order.id, 'delivered')}
+                                  className="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                  title="Mark Delivered & Email Client"
+                                >
+                                  Deliver ✓
+                                </button>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Tailoring Stage */}
+                          <td className="py-3.5 px-4 hidden xl:table-cell whitespace-nowrap">
+                            <select
+                              value={order.tailoring_stage || 'Order Received'}
+                              disabled={isUpdating}
+                              onChange={(e) => handleUpdateTailoringStage(order.id, e.target.value)}
+                              className="text-[11px] bg-slate-50 dark:bg-[#0F1525] border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 font-semibold text-brand-navy dark:text-slate-200 focus:outline-none cursor-pointer"
+                            >
+                              {TAILORING_STAGES.map((stage) => (
+                                <option key={stage} value={stage} className="dark:bg-[#131A2C]">
+                                  {stage}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+
+                          {/* Actions */}
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center space-x-1.5">
+                              <Link
+                                href={`/receipt/${encodeURIComponent(order.order_number)}`}
+                                target="_blank"
+                                className="p-1.5 rounded bg-brand-navy hover:bg-brand-gold text-white hover:text-brand-navy transition-colors"
+                                title="Open Printable PDF Receipt"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                              </Link>
+                              {cleanPhone && (
+                                <a
+                                  href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                                    `Hello ${order.customer_name}, thank you for choosing Modern Man Kenya! Here is your official receipt for Order #${order.order_number} (KES ${order.total_amount_kes.toLocaleString()}): https://www.modernmanke.com/receipt/${encodeURIComponent(order.order_number)}`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="p-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+                                  title="Send Receipt on WhatsApp"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleResendStatusEmail(order)}
+                                disabled={isUpdating || !order.customer_email}
+                                className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-brand-navy dark:hover:text-brand-gold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 cursor-pointer"
+                                title={order.customer_email ? `Email status to ${order.customer_email}` : 'No email provided'}
+                              >
+                                <Mail className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        {/* Expandable Details Row */}
+                        {isExpanded && (
+                          <tr className="bg-slate-50/90 dark:bg-[#0F1525]">
+                            <td colSpan={8} className="px-6 py-4 border-t border-slate-200/70 dark:border-slate-800">
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                <div>
+                                  <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
+                                    Client & Delivery
+                                  </span>
+                                  <p className="font-bold text-slate-900 dark:text-white">{order.customer_name}</p>
+                                  <p className="text-slate-600 dark:text-slate-300 font-mono text-[11px]">{order.customer_email || 'No email'}</p>
+                                  <p className="text-slate-600 dark:text-slate-300 font-mono text-[11px]">{order.customer_phone}</p>
+                                  <p className="text-slate-600 dark:text-slate-400 mt-1">📍 {order.delivery_location}</p>
+                                  {order.mpesa_receipt && (
+                                    <span className="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                                      Ref: {order.mpesa_receipt}
+                                    </span>
+                                  )}
+                                  {order.shipping_address?.notes && (
+                                    <p className="mt-1 italic text-slate-500 dark:text-slate-400">
+                                      Note: {order.shipping_address.notes}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="md:col-span-2 space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                                      Itemized Breakdown
+                                    </span>
+                                    {order.is_deposit && (order.balance_due_kes || 0) > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleMarkBalancePaid(order)}
+                                        disabled={isUpdating}
+                                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer"
+                                      >
+                                        ✓ Mark Balance Paid (KES {(order.balance_due_kes || 0).toLocaleString()})
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#131A2C] rounded-lg border border-slate-200 dark:border-slate-800 px-3">
+                                    {order.items.map((it, idx) => (
+                                      <div key={idx} className="py-2 flex items-center justify-between">
+                                        <div>
+                                          <span className="font-semibold text-slate-900 dark:text-white">{it.name}</span>
+                                          <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-2">
+                                            {it.size ? `(${it.size})` : ''} × {it.quantity || 1}
+                                          </span>
+                                        </div>
+                                        <span className="font-mono font-bold text-brand-navy dark:text-brand-gold">
+                                          {formatCurrencyPrice((it.priceKes || 0) * (it.quantity || 1), 'KES')}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         ) : (
           filteredOrders.map((order) => {

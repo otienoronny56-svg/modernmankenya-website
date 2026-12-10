@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -17,8 +17,26 @@ import {
   Camera,
   Ruler,
   Mail,
-  Calendar
+  Calendar,
+  Bell,
+  Sun,
+  Moon,
+  CheckCircle2,
+  Clock
 } from 'lucide-react';
+import { useTheme } from '@/lib/theme/ThemeContext';
+
+interface AdminNotifications {
+  counts: {
+    ordersPending: number;
+    bookingsPending: number;
+    inquiriesCount: number;
+    total: number;
+  };
+  recentOrders: any[];
+  recentBookings: any[];
+  recentInquiries: any[];
+}
 
 interface AdminLayoutClientProps {
   children: React.ReactNode;
@@ -27,8 +45,44 @@ interface AdminLayoutClientProps {
 export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotifications | null>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (pathname === '/admin/login') return;
+    let active = true;
+    const loadNotifs = async () => {
+      try {
+        const res = await fetch('/api/admin/notifications', { cache: 'no-store' });
+        const data = await res.json();
+        if (active && data.success) {
+          setNotifications(data);
+        }
+      } catch {
+        // silent fail
+      }
+    };
+    loadNotifs();
+    const interval = setInterval(loadNotifs, 45000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // If on login page, just render children without admin navigation chrome
   if (pathname === '/admin/login') {
@@ -59,47 +113,54 @@ export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
       href: '/admin/orders',
       icon: Receipt,
       active: pathname.startsWith('/admin/orders'),
+      badge: notifications?.counts.ordersPending || 0,
     },
     {
       name: 'Clients & Measurements',
       href: '/admin/clients',
       icon: Ruler,
       active: pathname.startsWith('/admin/clients'),
+      badge: 0,
     },
     {
       name: 'Fittings & Calendar',
       href: '/admin/appointments',
       icon: Calendar,
       active: pathname.startsWith('/admin/appointments'),
+      badge: notifications?.counts.bookingsPending || 0,
     },
     {
       name: 'Shop (Shirts & Accessories)',
       href: '/admin/products',
       icon: ShoppingBag,
       active: pathname.startsWith('/admin/products'),
+      badge: 0,
     },
     {
       name: 'Lookbook & Gallery',
       href: '/admin/lookbook',
       icon: Camera,
       active: pathname.startsWith('/admin/lookbook'),
+      badge: 0,
     },
     {
       name: 'Communications',
       href: '/admin/communications',
       icon: Mail,
       active: pathname.startsWith('/admin/communications'),
+      badge: notifications?.counts.inquiriesCount || 0,
     },
     {
       name: 'Atelier Team',
       href: '/admin/team',
       icon: Users,
       active: pathname.startsWith('/admin/team'),
+      badge: 0,
     },
   ];
 
   return (
-    <div className="h-screen w-full bg-slate-50 flex overflow-hidden">
+    <div className="h-screen w-full bg-slate-50 dark:bg-[#0B101D] flex overflow-hidden transition-colors duration-200">
       {/* 1. Permanent Desktop Sidebar (Fixed height, never scrolls with the page) */}
       <aside className="hidden lg:flex flex-col justify-between w-64 flex-shrink-0 bg-brand-navy text-white h-screen border-r border-white/10 z-20 overflow-y-auto">
         <div>
@@ -135,14 +196,27 @@ export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`flex items-center space-x-3 px-3.5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider transition-colors ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider transition-colors ${
                     item.active
                       ? 'bg-brand-gold text-brand-navy shadow-md font-bold'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
-                  <span>{item.name}</span>
+                  <span className="flex items-center space-x-3 min-w-0">
+                    <Icon className="w-4 h-4 flex-shrink-0" />
+                    <span className="truncate">{item.name}</span>
+                  </span>
+                  {item.badge && item.badge > 0 ? (
+                    <span
+                      className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${
+                        item.active
+                          ? 'bg-brand-navy text-brand-gold'
+                          : 'bg-brand-gold text-brand-navy'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
@@ -312,7 +386,132 @@ export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            {/* Notification Bell Dropdown */}
+            <div className="relative" ref={notifRef}>
+              <button
+                type="button"
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className="relative p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 hover:text-brand-gold border border-white/10 transition-colors cursor-pointer"
+                title="Atelier Notifications & Communications"
+                aria-label="Atelier Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {(notifications?.counts.total || 0) > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-brand-gold text-brand-navy text-[10px] font-extrabold flex items-center justify-center shadow">
+                    {notifications?.counts.total}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#131A2C] text-slate-900 dark:text-slate-100 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+                  <div className="px-4 py-3 bg-brand-navy text-white flex items-center justify-between border-b border-brand-gold/30">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-gold">
+                      Atelier Live Activity
+                    </span>
+                    <span className="text-[10px] text-slate-300">
+                      {notifications?.counts.ordersPending || 0} orders • {notifications?.counts.bookingsPending || 0} fittings • {notifications?.counts.inquiriesCount || 0} msgs
+                    </span>
+                  </div>
+
+                  <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    {(notifications?.recentOrders || []).slice(0, 3).map((ord: any) => (
+                      <Link
+                        key={ord.id}
+                        href="/admin/orders"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="font-bold text-brand-navy dark:text-white flex items-center space-x-1.5">
+                            {ord.payment_status === 'paid' ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                            ) : (
+                              <Clock className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                            )}
+                            <span className="truncate">#{ord.order_number} • {ord.customer_name}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            KES {Number(ord.total_amount_kes || 0).toLocaleString()} • {ord.payment_status}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase text-brand-gold flex-shrink-0">
+                          Order →
+                        </span>
+                      </Link>
+                    ))}
+
+                    {(notifications?.recentBookings || []).slice(0, 2).map((bk: any) => (
+                      <Link
+                        key={bk.id}
+                        href="/admin/appointments"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="font-bold text-brand-navy dark:text-white truncate">
+                            📅 {bk.client_name} ({bk.fitting_type})
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {bk.appointment_date_iso} at {bk.time_slot}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400 flex-shrink-0">
+                          Fitting →
+                        </span>
+                      </Link>
+                    ))}
+
+                    {(notifications?.recentInquiries || []).slice(0, 3).map((inq: any) => (
+                      <Link
+                        key={inq.id}
+                        href="/admin/communications"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="font-bold text-brand-navy dark:text-white truncate">
+                            ✉️ {inq.full_name || inq.email}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {inq.message || inq.inquiry_type || 'Client inquiry'}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 flex-shrink-0">
+                          Reply →
+                        </span>
+                      </Link>
+                    ))}
+
+                    {(!notifications ||
+                      (notifications.recentOrders.length === 0 &&
+                        notifications.recentBookings.length === 0 &&
+                        notifications.recentInquiries.length === 0)) && (
+                      <div className="px-4 py-6 text-center text-slate-400">
+                        No recent notifications
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Light / Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 hover:text-brand-gold border border-white/10 transition-colors cursor-pointer"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle Light or Dark Mode"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-brand-gold" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
             <Link
               href="/ready-to-wear"
               target="_blank"
@@ -335,7 +534,7 @@ export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 min-w-0 max-w-full overflow-x-hidden bg-slate-50">
+        <main className="flex-1 min-w-0 max-w-full overflow-x-hidden overflow-y-auto bg-slate-50 dark:bg-[#0B101D] text-slate-900 dark:text-slate-100 transition-colors duration-200">
           {children}
         </main>
       </div>

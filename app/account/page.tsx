@@ -736,8 +736,15 @@ export default function ClientDashboardPage() {
 
                         {/* Interactive Status Stepper */}
                         <div className="py-2">
-                          <div className="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-3">
-                            Commission Progress
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                              Commission Progress
+                            </div>
+                            {(order as any).tailoring_stage && (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-navy dark:text-brand-gold border border-brand-gold/40">
+                                Atelier Stage: {(order as any).tailoring_stage}
+                              </span>
+                            )}
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                             {statusSteps.map((step, idx) => {
