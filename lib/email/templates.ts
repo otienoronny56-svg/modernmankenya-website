@@ -44,6 +44,9 @@ const baseStyles = `
 
 const headerHtml = `
   <div style="background-color: #0A1128; padding: 28px 24px; text-align: center; border-top: 4px solid #C5A059;">
+    <div style="margin: 0 auto 12px auto; width: 56px; height: 56px; background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
+      <img src="https://www.modernmanke.com/images/logo-emblem.png" alt="Modern Man Kenya" width="44" height="44" style="display: block; width: 44px; height: 44px; object-fit: contain; margin: 0 auto;" />
+    </div>
     <div style="color: #C5A059; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px;">
       Trust Mansion, Tubman Road, Nairobi
     </div>

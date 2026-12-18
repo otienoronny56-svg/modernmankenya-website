@@ -186,9 +186,9 @@ export default function OfficialReceiptPage() {
         {/* Top Luxury Header */}
         <div className="bg-brand-navy text-white px-6 sm:px-10 py-8 border-b-4 border-brand-gold flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center space-x-4">
-            <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0 shadow-sm">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-emblem.png"
                 alt="Modern Man Kenya"
                 width={48}
                 height={48}
