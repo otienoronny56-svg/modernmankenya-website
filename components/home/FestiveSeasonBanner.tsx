@@ -34,23 +34,23 @@ export const FestiveSeasonBanner: React.FC = () => {
   return (
     <aside
       aria-label="Festive Season & New Year Atelier"
-      className="relative z-30 bg-gradient-to-r from-[#080d1d] via-[#0F1733] to-[#080d1d] text-white border-b border-brand-gold/40 shadow-md"
+      className="relative z-30 bg-gradient-to-r from-[#071412] via-[#0B192C] to-[#1A0D12] text-white border-b border-brand-gold/40 shadow-md"
     >
-      {/* Subtle Champagne Gold Accent Line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-brand-gold to-transparent opacity-85" />
+      {/* Subtle Festive Gold, Pine & Crimson Accent Line */}
+      <div className="h-[2.5px] w-full bg-gradient-to-r from-emerald-500/70 via-brand-gold to-rose-600/70 opacity-90" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-6">
           {/* Left: Festive Badge & Message */}
           <div className="flex items-center space-x-3 text-center lg:text-left">
-            <div className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-brand-gold/15 border border-brand-gold/35 items-center justify-center text-brand-gold">
-              <Gift className="w-4 h-4" />
+            <div className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-rose-950/60 border border-brand-gold/45 items-center justify-center text-brand-gold">
+              <Gift className="w-4 h-4 text-brand-gold" />
             </div>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-              <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-widest bg-brand-gold/15 text-brand-gold border border-brand-gold/40">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-gold inline-block" />
-                <span>Festive Season &amp; New Year Atelier</span>
+              <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-widest bg-emerald-950/70 text-brand-gold border border-brand-gold/45">
+                <span aria-hidden="true">🎄</span>
+                <span>Merry Christmas &amp; Happy New Year</span>
               </span>
               <span className="text-xs sm:text-sm text-slate-200 font-light">
                 Complimentary Same-Day Nairobi Delivery on Luxury Gifts, Timepieces, Fragrances &amp; Official Shirts.

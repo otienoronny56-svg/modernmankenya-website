@@ -89,6 +89,28 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
             aria-label="Modern Man Kenya Home"
           >
             <div className="relative h-12 w-16 sm:h-14 sm:w-20 md:h-16 md:w-24 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+              {/* Festive Santa Hat Perched on the Brand Emblem */}
+              <svg
+                viewBox="0 0 64 48"
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-12 w-7 h-5 sm:w-8 sm:h-6 md:w-9 md:h-7 z-10 drop-shadow-sm"
+              >
+                {/* Crimson Velvet Cap */}
+                <path
+                  d="M12 34 C14 14, 30 6, 48 12 C42 15, 38 22, 39 34 Z"
+                  fill="#B91C1C"
+                />
+                {/* Subtle Highlight */}
+                <path
+                  d="M17 31 C19 18, 29 11, 41 13 C34 15, 28 21, 27 31 Z"
+                  fill="#DC2626"
+                  opacity="0.7"
+                />
+                {/* Cream Fur Brim */}
+                <rect x="8" y="31" width="35" height="9" rx="4.5" fill="#FFFDF7" stroke="#E2E8F0" strokeWidth="1" />
+                {/* Fluffy Pom-Pom */}
+                <circle cx="50" cy="14" r="5.5" fill="#FFFDF7" stroke="#C5A059" strokeWidth="1.2" />
+              </svg>
               <Image
                 src="/images/logo-full.png"
                 alt="Modern Man Kenya - Opulence • Simplicity • Class"
