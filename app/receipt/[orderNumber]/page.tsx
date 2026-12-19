@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { StoredOrder } from '@/app/api/orders/route';
+import { trackPurchase } from '@/lib/analytics/gtag';
 
 export default function OfficialReceiptPage() {
   const params = useParams();
@@ -63,6 +64,18 @@ export default function OfficialReceiptPage() {
         if (!active) return;
         if (data.success && data.order) {
           setOrder(data.order);
+          if (data.order.payment_status === 'paid') {
+            trackPurchase({
+              transactionId: data.order.order_number,
+              valueKes: Number(data.order.total_amount_kes || 0),
+              items: (data.order.items || []).map((it: any) => ({
+                id: it.productId || it.id,
+                name: it.name,
+                price: Number(it.priceKes || 0),
+                quantity: Number(it.quantity || 1),
+              })),
+            });
+          }
         } else {
           setError(`Receipt "${orderNumber}" could not be located.`);
         }

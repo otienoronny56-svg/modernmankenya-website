@@ -17,14 +17,19 @@ import { MadeToMeasureOccasionSection } from '@/components/home/MadeToMeasureOcc
 import { AtelierInvitation } from '@/components/home/AtelierInvitation';
 
 export const metadata: Metadata = {
-  title: 'Modern Man Kenya | Custom Tailoring & Made to Measure Menswear Nairobi',
+  title: {
+    absolute: 'Modern Man Kenya | Custom Tailoring & Made to Measure Menswear Nairobi',
+  },
   description:
     'Where Fit Meets Character. Opulence • Simplicity • Class. Premier custom tailoring and made-to-measure menswear crafted in Nairobi, Kenya with canvas construction and millimetric precision.',
+  alternates: {
+    canonical: 'https://www.modernmanke.com',
+  },
   openGraph: {
     title: 'Modern Man Kenya | Where Fit Meets Character',
     description:
       'Premier made-to-measure menswear and custom tailoring in Nairobi. Opulence • Simplicity • Class.',
-    url: 'https://modernmankenya.com',
+    url: 'https://www.modernmanke.com',
     siteName: 'Modern Man Kenya',
     locale: 'en_KE',
     type: 'website',

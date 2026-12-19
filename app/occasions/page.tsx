@@ -6,8 +6,12 @@ import { ArrowRight, Calendar, Scissors, Eye, Layers } from 'lucide-react';
 import { ALL_OCCASIONS_LIST } from '@/data/occasionsData';
 
 export const metadata: Metadata = {
-  title: 'Tailoring Occasions | Modern Man Kenya',
-  description: 'Bespoke menswear curated for Executive Wear, Black Tie & Wedding, and African Wear in Nairobi.',
+  title: 'Tailoring Occasions & Bespoke Suits in Nairobi',
+  description:
+    'Bespoke menswear curated for Executive Wear, Black Tie & Wedding Tuxedos, Kaunda Suits, and African Senator Wear in Nairobi.',
+  alternates: {
+    canonical: 'https://www.modernmanke.com/occasions',
+  },
 };
 
 export default function OccasionsHubPage() {

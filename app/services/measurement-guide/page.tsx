@@ -6,20 +6,59 @@ import { Ruler, Download, Calendar, MessageSquare, ExternalLink, Scissors, Check
 import { ModernManMeasurementChart } from '@/components/measurements/ModernManMeasurementChart';
 
 export const metadata: Metadata = {
-  title: "Men's Tailoring Measurement Guide & Sizing Chart | Modern Man Kenya",
+  title: 'Male Tailor Measurement Chart & Suit Sizing Guide (Inches & CM)',
   description:
-    "Master tailoring 18-point anatomical measurement chart, standard S-5XL sizing matrix, and step-by-step guidance for made-to-measure suits, tuxedos, and contemporary African wear in Nairobi.",
+    'Free 18-point male tailor measurement chart with live Inches/CM converter, S–5XL suit sizing table & printable HD poster. Handcrafted bespoke suits & Senator wear in Nairobi.',
+  alternates: {
+    canonical: 'https://www.modernmanke.com/services/measurement-guide',
+  },
   openGraph: {
-    title: "Men's Measurement Chart & Tailoring Guide | Modern Man Kenya",
+    title: 'Male Tailor Measurement Chart & Suit Sizing Guide | Modern Man Kenya',
     description:
-      'Master tailoring 18-point anatomical measurement chart and standard S-5XL sizing matrix with live Inches and CM conversion.',
+      '18-point male anatomical measurement chart and S–5XL suit sizing matrix with live Inches and CM conversion.',
+    url: 'https://www.modernmanke.com/services/measurement-guide',
     images: ['/images/measurement-guide-poster.jpg'],
   },
+};
+
+const measurementFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What measurements does a tailor need for a male suit?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A bespoke tailor typically records 18 anatomical measurements: neck, chest, stomach/waist, seat/hips, shoulder width, sleeve length, bicep, wrist, jacket length, trouser waist, outseam, inseam, thigh, knee, and ankle opening.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Should I measure in inches or centimeters for tailoring?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Either unit works—our interactive male tailor measurement chart converts all standard S–5XL suit sizes between inches and centimeters automatically.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can Modern Man Kenya take my measurements in Nairobi?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Visit our Nairobi Atelier at Trust Mansion, 1st Floor, Tubman Road for a complimentary 18-point fitting, or submit your measurements online.',
+      },
+    },
+  ],
 };
 
 export default function MeasurementGuidePage() {
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-[#0E0F15] text-stone-900 dark:text-slate-100 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(measurementFaqSchema) }}
+      />
       
       {/* 1. Hero Header */}
       <section className="relative bg-[#0A1128] text-white py-14 sm:py-20 border-b-2 border-brand-gold overflow-hidden">

@@ -7,11 +7,18 @@ import { ArtisanDisciplinesSection } from '@/components/about/ArtisanDisciplines
 import { AtelierExperienceSection } from '@/components/about/AtelierExperienceSection';
 
 export const metadata: Metadata = {
-  title: 'About Modern Man Kenya | Our Genesis & Philosophy | Est. 2020',
-  description: 'Wear the confidence. Own the moment. Established in 2020. At Modern Man Kenya, we believe every man deserves an attire that reflects his personality, celebrates his individuality, and brings out his best.',
+  title: {
+    absolute: 'About Modern Man Kenya | Our Genesis & Philosophy | Est. 2020',
+  },
+  description:
+    'Wear the confidence. Own the moment. Established in 2020. At Modern Man Kenya, we believe every man deserves an attire that reflects his personality, celebrates his individuality, and brings out his best.',
+  alternates: {
+    canonical: 'https://www.modernmanke.com/about',
+  },
   openGraph: {
     title: 'About Modern Man KE | Who is the Modern Man?',
     description: 'Wear the confidence. Own the moment. Bespoke custom tailoring and made-to-measure menswear in Nairobi. Established in 2020.',
+    url: 'https://www.modernmanke.com/about',
   },
 };
 

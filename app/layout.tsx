@@ -30,8 +30,8 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.modernmanke.com'),
   title: {
-    default: 'Modern Man Kenya 254 | Made to Measure Tailoring & Luxury Menswear House',
-    template: '%s | Modern Man Kenya 254',
+    default: 'Modern Man Kenya | Made to Measure Tailoring & Luxury Menswear Nairobi',
+    template: '%s | Modern Man Kenya',
   },
   description:
     'Modern Man Kenya 254: Master Made to Measure tailoring house handcrafted in Nairobi with full floating canvas and millimetric precision. Two-piece and three-piece suits, wedding tuxedos, Kaunda suits, and bespoke shirts.',
@@ -50,11 +50,8 @@ export const metadata: Metadata = {
     'Bespoke Tailor Nairobi',
   ],
   authors: [{ name: 'Modern Man Kenya Atelier' }],
-  creator: 'Modern Man Kenya 254',
+  creator: 'Modern Man Kenya',
   publisher: 'Modern Man Kenya',
-  alternates: {
-    canonical: 'https://www.modernmanke.com',
-  },
   openGraph: {
     title: 'Modern Man Kenya 254 | Made to Measure Tailoring & Luxury Menswear House',
     description:

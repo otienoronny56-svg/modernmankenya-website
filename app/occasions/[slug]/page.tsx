@@ -22,17 +22,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!occasion) {
     return {
-      title: 'Occasions | Modern Man Kenya',
-      description: 'Custom bespoke menswear tailored for every milestone occasion.',
+      title: 'Tailoring Occasions',
+      description: 'Custom bespoke menswear tailored in Nairobi for every milestone occasion.',
     };
   }
 
   return {
-    title: `${occasion.title} | Modern Man Kenya Bespoke Tailoring`,
-    description: `${occasion.title} tailoring commissions by Modern Man Kenya. ${occasion.tagline}.`,
+    title: `${occasion.title} Tailoring in Nairobi`,
+    description: `${occasion.title} bespoke tailoring in Nairobi by Modern Man Kenya. ${occasion.tagline} Book a private fitting at Trust Mansion, Tubman Rd.`,
+    alternates: {
+      canonical: `https://www.modernmanke.com/occasions/${occasion.slug}`,
+    },
     openGraph: {
       title: `${occasion.title} | Modern Man Kenya`,
       description: occasion.tagline,
+      url: `https://www.modernmanke.com/occasions/${occasion.slug}`,
       images: [{ url: occasion.heroImage }],
     },
   };

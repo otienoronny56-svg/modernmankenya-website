@@ -151,3 +151,37 @@ export const trackAddToCart = ({
     },
   });
 };
+
+/**
+ * eCommerce: Purchase Conversion Tracker (fires once per verified/paid order)
+ */
+export const trackPurchase = ({
+  transactionId,
+  valueKes,
+  items = [],
+}: {
+  transactionId: string;
+  valueKes: number;
+  items?: Array<{ id?: string; name: string; price?: number; quantity?: number }>;
+}) => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  const dedupeKey = `mmk_ga_purchase_${transactionId}`;
+  try {
+    if (window.sessionStorage.getItem(dedupeKey)) return;
+    window.sessionStorage.setItem(dedupeKey, '1');
+  } catch {
+    // Ignore sessionStorage restrictions in private browsing
+  }
+
+  window.gtag('event', 'purchase', {
+    transaction_id: transactionId,
+    value: valueKes,
+    currency: 'KES',
+    items: items.map((item, idx) => ({
+      item_id: item.id || `item-${idx + 1}`,
+      item_name: item.name,
+      price: item.price ?? valueKes,
+      quantity: item.quantity ?? 1,
+    })),
+  });
+};
