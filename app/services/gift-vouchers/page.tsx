@@ -8,7 +8,7 @@ import { formatCurrencyPrice } from '@/lib/currency';
 
 const VOUCHER_TIERS = [
   {
-    amount: 2000,
+    amount: 20000,
     label: 'The Signature Shirt Duo (2 Shirts)',
     description:
       'Two tailored official shirts in crisp breathable cotton—ideal for the boardroom, church, or smart casual styling.',
