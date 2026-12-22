@@ -162,6 +162,10 @@ function BookAppointmentContent() {
     '09:30 AM', '11:00 AM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM'
   ];
 
+  const FESTIVE_CLOSED_DATES = ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'];
+  const isFestiveClosed = FESTIVE_CLOSED_DATES.includes(selectedDate);
+  const isFestiveHalfDay = selectedDate === '2026-12-24';
+
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -493,13 +497,23 @@ function BookAppointmentContent() {
                     </div>
 
                     {/* Morning Slots */}
+                    {isFestiveClosed && (
+                      <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300 font-semibold">
+                        Atelier Closed (Dec 25–28). Please choose Dec 24 (morning) or Dec 29–31.
+                      </div>
+                    )}
+                    {isFestiveHalfDay && (
+                      <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-300 font-semibold">
+                        Dec 24 Festive Hours: Open till 12:00 PM (morning sessions only).
+                      </div>
+                    )}
                     <div className="space-y-1.5">
                       <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                         Morning Sessions
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         {['09:30 AM', '11:00 AM'].map((time) => {
-                          const isBooked = bookedSlots.includes(time);
+                          const isBooked = bookedSlots.includes(time) || isFestiveClosed;
                           return (
                             <button
                               key={time}
@@ -558,7 +572,7 @@ function BookAppointmentContent() {
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         {['01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM'].map((time) => {
-                          const isBooked = bookedSlots.includes(time);
+                          const isBooked = bookedSlots.includes(time) || isFestiveClosed || isFestiveHalfDay;
                           return (
                             <button
                               key={time}
@@ -625,7 +639,12 @@ function BookAppointmentContent() {
                 </button>
                 <button
                   type="button"
-                  disabled={bookedSlots.includes(selectedTime) || bookedSlots.length >= 6}
+                  disabled={
+                    isFestiveClosed ||
+                    (isFestiveHalfDay && !['09:30 AM', '11:00 AM'].includes(selectedTime)) ||
+                    bookedSlots.includes(selectedTime) ||
+                    bookedSlots.length >= 6
+                  }
                   onClick={() => {
                     if (bookedSlots.includes(selectedTime)) {
                       setConflictError(`The selected time slot (${selectedTime}) is already booked. Please choose an available slot or another date.`);

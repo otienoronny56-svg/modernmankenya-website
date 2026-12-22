@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { FestiveSeasonBanner } from '@/components/home/FestiveSeasonBanner';
+import { FestiveProgrammeModal } from '@/components/home/FestiveProgrammeModal';
 import { ChristmasVibesOverlay } from '@/components/home/ChristmasVibesOverlay';
 import { HeroSection } from '@/components/home/HeroSection';
 import { NeedleThreadTransition } from '@/components/canvas/NeedleThreadTransition';
@@ -41,6 +42,9 @@ export default function HomePage() {
     <main className="min-h-screen bg-white dark:bg-[#12131A] text-brand-slate dark:text-slate-100 transition-colors duration-200">
       {/* Subtle Luxury Snowfall & Champagne Gold Dust */}
       <ChristmasVibesOverlay />
+
+      {/* Once-per-session Festive Programme Entry Notice */}
+      <FestiveProgrammeModal />
 
       {/* Festive Season & New Year Atelier Top Strip */}
       <FestiveSeasonBanner />
